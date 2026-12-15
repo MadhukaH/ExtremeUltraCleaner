@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
@@ -10,16 +10,37 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>ExtremeUltraDeepCleaner</AssemblyName>
     <RootNamespace>ExtremeUltraDeepCleaner</RootNamespace>
+
+    <!-- Version Information -->
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Company>ExtremeUltraDeepCleaner</Company>
+    <Product>Extreme Ultra Deep Cleaner PRO</Product>
+    <Copyright>Copyright © 2026</Copyright>
+    <Description>Professional Windows system maintenance and junk cleaning utility</Description>
+
+    <!-- Platform -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+
+    <!-- Release optimizations -->
+    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+
+    <!-- Publish: single-file self-contained win-x64 -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+
+    <!-- Warning configuration -->
+    <WarningLevel>4</WarningLevel>
+    <NoWarn>CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Update="app.manifest">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
   </ItemGroup>
 
 </Project>

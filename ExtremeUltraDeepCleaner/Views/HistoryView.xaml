@@ -1,0 +1,87 @@
+<UserControl x:Class="ExtremeUltraDeepCleaner.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BackgroundBrush}">
+    <Grid Margin="30,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Cleaning History"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="Previous cleaning sessions and exportable reports"/>
+        </StackPanel>
+
+        <!-- Status feedback -->
+        <Border Grid.Row="1" Style="{StaticResource ContentCard}" Margin="0,0,0,12" Padding="12"
+                Visibility="{Binding StatusMessage, Converter={StaticResource NonEmptyStringToVisibilityConverter}}">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{StaticResource SuccessBrush}"/>
+        </Border>
+
+        <!-- Sessions List / Empty State -->
+        <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="0"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <Grid>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Visibility="{Binding Sessions.Count, Converter={StaticResource ZeroCountToVisibilityConverter}}">
+                    <TextBlock Text="📋" FontSize="42" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                    <TextBlock Text="No cleaning history recorded yet" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Completed cleaning sessions will appear here automatically." FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Sessions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="16,14" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="135"/>
+                                            <ColumnDefinition Width="95"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="65"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding FormattedStartTime}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                            <TextBlock Text="{Binding Profile}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding FormattedBytesRecovered}" VerticalAlignment="Center"
+                                                   FontSize="15" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}"/>
+                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,8,0">
+                                            <Run Text="{Binding TotalFilesDeleted, StringFormat=\{0:N0\}}"/><Run Text=" deleted · "/>
+                                            <Run Text="{Binding TotalFilesSkipped, StringFormat=\{0:N0\}}"/><Run Text=" skipped · "/>
+                                            <Run Text="{Binding TotalErrors}"/><Run Text=" errors"/>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="3" Text="{Binding FormattedDuration}" VerticalAlignment="Center"
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                                        <Button Grid.Column="4" Style="{StaticResource SecondaryButton}" Padding="10,5" FontSize="11"
+                                                Command="{Binding DataContext.ExportSessionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            Export
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Actions -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}" Margin="0,0,12,0">
+                Refresh
+            </Button>
+            <Button Style="{StaticResource DangerButton}" Command="{Binding ClearHistoryCommand}" Padding="16,10">
+                Clear History
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

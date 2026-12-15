@@ -1,0 +1,87 @@
+<UserControl x:Class="ExtremeUltraDeepCleaner.Views.BrowserCleanerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BackgroundBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="30,24">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Browser Cleaner"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="Chrome, Edge, Firefox, Brave, Opera &amp; Opera GX — Cache only (passwords, cookies, history, bookmarks &amp; extensions are never touched)"/>
+
+            <!-- Status -->
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16">
+                <TextBlock Text="{Binding Status}" FontSize="14" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Browser List -->
+            <ItemsControl ItemsSource="{Binding Browsers}" Margin="0,0,0,16">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ContentCard}" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          VerticalAlignment="Center" Margin="0,0,14,0"/>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}"/>
+                                    <TextBlock Text="{Binding ProfileSummary}" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="2" Text="{Binding FormattedSize}" VerticalAlignment="Center"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"
+                                           Margin="16,0"/>
+
+                                <!-- Running badge — visible when browser process is running -->
+                                <Border Grid.Column="3" VerticalAlignment="Center" CornerRadius="4" Padding="8,4"
+                                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Border.Background>
+                                        <SolidColorBrush Color="#F44336"/>
+                                    </Border.Background>
+                                    <TextBlock Text="RUNNING" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Space Recovered -->
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16">
+                <TextBlock FontSize="16" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}">
+                    <Run Text="Last Clean Space Recovered: "/>
+                    <Run Text="{Binding SpaceRecovered, Mode=OneWay}"/>
+                </TextBlock>
+            </Border>
+
+            <!-- Actions -->
+            <WrapPanel Orientation="Horizontal">
+                <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" Margin="0,0,12,6">
+                    Refresh &amp; Scan
+                </Button>
+                <Button Style="{StaticResource ModernButton}" Padding="24,12" Command="{Binding CleanCommand}" Margin="0,0,12,6">
+                    CLEAN SELECTED BROWSERS
+                </Button>
+                <Button Style="{StaticResource DangerButton}" Padding="20,12" Command="{Binding CancelCommand}" Margin="0,0,0,6"
+                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}">
+                    Cancel
+                </Button>
+            </WrapPanel>
+
+            <!-- Safety note -->
+            <Border Style="{StaticResource ContentCard}" Margin="0,16,0,0"
+                    BorderBrush="{StaticResource SuccessBrush}" BorderThickness="1">
+                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}">
+                    &#x1F6E1; Only explicitly approved cache directories (Cache, Code Cache, GPUCache, DawnCache, ShaderCache, Firefox cache2) are cleaned across all detected profiles. Passwords, bookmarks, history, cookies, extensions, autofill data, and login sessions are NEVER touched.
+                </TextBlock>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

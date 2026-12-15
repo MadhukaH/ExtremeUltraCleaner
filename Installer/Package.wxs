@@ -1,0 +1,109 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="Extreme Ultra Deep Cleaner PRO"
+           Manufacturer="ExtremeUltraDeepCleaner"
+           Version="2.0.0.0"
+           UpgradeCode="A7E8B412-9C3D-4F61-8E25-3B9D1E6A4C20"
+           Scope="perMachine"
+           InstallerVersion="500"
+           Compressed="yes">
+
+    <SummaryInformation Description="Extreme Ultra Deep Cleaner PRO 2.0 Installer"
+                        Manufacturer="ExtremeUltraDeepCleaner" />
+
+    <!-- Upgrade and downgrade protection -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Extreme Ultra Deep Cleaner PRO is already installed." />
+
+    <!-- Require 64-bit Windows 10 / Windows 11 -->
+    <Launch Condition="Installed OR VersionNT64 &gt;= 603"
+            Message="Extreme Ultra Deep Cleaner PRO requires 64-bit Windows 10 or Windows 11." />
+
+    <!-- Embed all files inside a single .msi package -->
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Application Icon for Shortcuts and Add/Remove Programs -->
+    <Icon Id="AppIcon.ico" SourceFile="$(var.AppIconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPCOMMENTS" Value="Windows 10/11 system maintenance and junk cleaning utility (Self-contained x64)." />
+
+    <!-- Interactive FeatureTree UI: allows custom Install Directory AND toggling optional Desktop Shortcut -->
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+    <ui:WixUI Id="WixUI_FeatureTree" />
+
+    <!-- Installation Directories -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Extreme Ultra Deep Cleaner PRO" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Extreme Ultra Deep Cleaner PRO" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Core Application Component -->
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutableComponent" Guid="D1E2F3A4-B5C6-47D8-9E0F-112233445566">
+        <File Id="MainExecutableFile"
+              Source="$(var.PublishDir)\ExtremeUltraDeepCleaner.exe"
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Start Menu Shortcut Component -->
+    <ComponentGroup Id="StartMenuShortcutComponents" Directory="ApplicationProgramsFolder">
+      <Component Id="StartMenuShortcutComponent" Guid="E2F3A4B5-C6D7-48E9-AF10-223344556677">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="Extreme Ultra Deep Cleaner PRO"
+                  Description="Safe scan-before-clean Windows maintenance utility"
+                  Target="[INSTALLFOLDER]ExtremeUltraDeepCleaner.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico" />
+        <RemoveFolder Id="CleanUpStartMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\ExtremeUltraDeepCleaner\PRO"
+                       Name="StartMenuShortcutInstalled"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Optional Desktop Shortcut Component -->
+    <ComponentGroup Id="DesktopShortcutComponents" Directory="DesktopFolder">
+      <Component Id="DesktopShortcutComponent" Guid="F3A4B5C6-D7E8-49FA-B021-334455667788">
+        <Shortcut Id="ApplicationDesktopShortcut"
+                  Name="Extreme Ultra Deep Cleaner PRO"
+                  Description="Safe scan-before-clean Windows maintenance utility"
+                  Target="[INSTALLFOLDER]ExtremeUltraDeepCleaner.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\ExtremeUltraDeepCleaner\PRO"
+                       Name="DesktopShortcutInstalled"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Features -->
+    <Feature Id="MainApplication"
+             Title="Extreme Ultra Deep Cleaner PRO 2.0"
+             Description="Core self-contained 64-bit Windows application and Start Menu shortcut."
+             Level="1"
+             AllowAbsent="no"
+             ConfigurableDirectory="INSTALLFOLDER">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentGroupRef Id="StartMenuShortcutComponents" />
+
+      <Feature Id="DesktopShortcutFeature"
+               Title="Desktop Shortcut"
+               Description="Create a shortcut to Extreme Ultra Deep Cleaner PRO on the Desktop."
+               Level="1">
+        <ComponentGroupRef Id="DesktopShortcutComponents" />
+      </Feature>
+    </Feature>
+  </Package>
+</Wix>

@@ -1,99 +1,189 @@
-using System.Windows;
-using System.Windows.Input;
+using ExtremeUltraDeepCleaner.Models;
+using ExtremeUltraDeepCleaner.ViewModels;
 using System.Globalization;
+using System.Windows;
 using System.Windows.Data;
+using System.Windows.Input;
 
 namespace ExtremeUltraDeepCleaner.Views
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        public MainWindow()
+        public MainWindow(AppViewModel vm)
         {
             InitializeComponent();
-            
-            // Auto-scroll log to bottom when new messages arrive
-            var viewModel = DataContext as ViewModels.MainViewModel;
-            if (viewModel != null)
+            DataContext = vm;
+            ApplyWorkAreaConstraints();
+            StateChanged += MainWindow_StateChanged;
+        }
+
+        /// <summary>
+        /// Ensures the window never opens larger than the current screen's logical work area
+        /// (handles 1280x720 at 100%–200% Windows DPI scaling cleanly) and prevents maximizing over the taskbar.
+        /// </summary>
+        public void ApplyWorkAreaConstraints(Rect? workAreaOverride = null)
+        {
+            var workArea = workAreaOverride ?? SystemParameters.WorkArea;
+            if (workArea.Width <= 0 || workArea.Height <= 0)
+                return;
+
+            MaxHeight = Math.Max(300, workArea.Height + 12);
+            MaxWidth = Math.Max(400, workArea.Width + 12);
+
+            if (MinWidth > workArea.Width)
+                MinWidth = Math.Max(360, workArea.Width - 16);
+            if (MinHeight > workArea.Height)
+                MinHeight = Math.Max(280, workArea.Height - 16);
+
+            if (Width > workArea.Width * 0.95)
+                Width = Math.Max(MinWidth, workArea.Width * 0.94);
+            if (Height > workArea.Height * 0.95)
+                Height = Math.Max(MinHeight, workArea.Height * 0.92);
+        }
+
+        private void MainWindow_StateChanged(object? sender, EventArgs e)
+        {
+            if (RootBorder == null) return;
+            if (WindowState == WindowState.Maximized)
             {
-                viewModel.LogMessages.CollectionChanged += (s, e) =>
-                {
-                    Dispatcher.InvokeAsync(() =>
-                    {
-                        LogScrollViewer.ScrollToEnd();
-                    }, System.Windows.Threading.DispatcherPriority.Background);
-                };
+                RootBorder.CornerRadius = new CornerRadius(0);
+                RootBorder.BorderThickness = new Thickness(0);
+            }
+            else
+            {
+                RootBorder.CornerRadius = new CornerRadius(10);
+                RootBorder.BorderThickness = new Thickness(1);
             }
         }
 
         private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ChangedButton == MouseButton.Left)
-                DragMove();
+            if (e.ClickCount == 2)
+            {
+                MaximizeButton_Click(sender, e);
+                return;
+            }
+
+            if (e.ChangedButton == MouseButton.Left && e.LeftButton == MouseButtonState.Pressed)
+            {
+                try { DragMove(); }
+                catch (InvalidOperationException) { }
+            }
         }
 
-        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
-        {
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e) =>
             WindowState = WindowState.Minimized;
-        }
 
-        private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
+        private void MaximizeButton_Click(object sender, RoutedEventArgs e) =>
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
     }
 
-    /// <summary>
-    /// Converts boolean to Visibility (True = Visible, False = Collapsed)
-    /// </summary>
+    // ─── Value Converters ───────────────────────────────────────────────────
+
     public class BoolToVisibilityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            return value is bool boolValue && boolValue ? Visibility.Visible : Visibility.Collapsed;
-        }
+            => value is bool b && b ? Visibility.Visible : Visibility.Collapsed;
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            return value is Visibility visibility && visibility == Visibility.Visible;
-        }
+            => value is Visibility v && v == Visibility.Visible;
     }
 
-    /// <summary>
-    /// Inverts boolean value
-    /// </summary>
+    public class InverseBoolToVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is bool b && b ? Visibility.Collapsed : Visibility.Visible;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is Visibility v && v != Visibility.Visible;
+    }
+
+    public class NonEmptyStringToVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is string s && !string.IsNullOrWhiteSpace(s) ? Visibility.Visible : Visibility.Collapsed;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    public class ZeroCountToVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is int count && count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
     public class InverseBoolConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is bool b && !b;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is bool b && !b;
+    }
+
+    /// <summary>Two-way converter binding RadioButton IsChecked to CleaningProfileType enum.</summary>
+    public class ProfileEnumEqualsConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return value is bool boolValue && !boolValue;
+            if (value == null || parameter == null) return false;
+            return string.Equals(value.ToString(), parameter.ToString(), StringComparison.OrdinalIgnoreCase);
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return value is bool boolValue && !boolValue;
+            if (value is bool isChecked && isChecked && parameter != null &&
+                Enum.TryParse<CleaningProfileType>(parameter.ToString(), ignoreCase: true, out var parsed))
+            {
+                return parsed;
+            }
+            return Binding.DoNothing;
         }
     }
 
-    /// <summary>
-    /// Converts progress value and width to actual progress bar width
-    /// </summary>
+    /// <summary>Used by the legacy inline ProgressBar template.</summary>
     public class ProgressConverter : IMultiValueConverter
     {
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values.Length == 2 && values[0] is double progress && values[1] is double width)
-            {
                 return (progress / 100.0) * width;
-            }
             return 0.0;
         }
-
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>Converts Value/Maximum/ActualWidth to pixel width.</summary>
+    public class ProgressWidthConverter : IMultiValueConverter
+    {
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
-            throw new NotImplementedException();
+            if (values.Length == 3 &&
+                values[0] is double value &&
+                values[1] is double maximum &&
+                values[2] is double width &&
+                maximum > 0)
+                return (value / maximum) * width;
+            return 0.0;
         }
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>Returns true if string equals the parameter — used for active nav highlighting.</summary>
+    public class StringEqualsConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => string.Equals(value?.ToString(), parameter?.ToString(), StringComparison.OrdinalIgnoreCase);
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotImplementedException();
     }
 }
