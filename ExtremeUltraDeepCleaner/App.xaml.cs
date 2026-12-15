@@ -33,11 +33,9 @@ namespace ExtremeUltraDeepCleaner
 
             if (!_ownsMutex)
             {
-                MessageBox.Show(
-                    "Extreme Ultra Deep Cleaner PRO 2.0 is already running.",
+                new WpfConfirmationService().ShowInfo(
                     "Already Running",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                    "Extreme Ultra Deep Cleaner PRO 2.0 is already running.");
                 Current.Shutdown();
                 return;
             }
@@ -69,11 +67,9 @@ namespace ExtremeUltraDeepCleaner
             {
                 _logger?.WriteCrashLog(ev.Exception);
                 _logger?.Error("App", $"Unhandled UI exception: {ev.Exception.Message}");
-                MessageBox.Show(
-                    $"An unexpected error occurred:\n\n{ev.Exception.Message}\n\nA crash log has been written to:\n{logDir}",
-                    "Unexpected Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                string crashMsg = $"An unexpected error occurred:\n\n{ev.Exception.Message}\n\nA crash log has been written to:\n{logDir}";
+                try { new WpfConfirmationService().ShowError("Unexpected Error", crashMsg); }
+                catch { MessageBox.Show(crashMsg, "Unexpected Error", MessageBoxButton.OK, MessageBoxImage.Error); }
                 ev.Handled = true;
             };
 
@@ -107,14 +103,9 @@ namespace ExtremeUltraDeepCleaner
                 if (info != null)
                 {
                     _logger?.Info("Update", $"New version available: v{info.Version} ({info.DownloadUrl})");
-                    DispatcherHelper.Invoke(() =>
-                    {
-                        MessageBox.Show(
-                            $"A new version (v{info.Version}) is available.\n\nVisit:\n{info.DownloadUrl}",
-                            "Update Available",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Information);
-                    });
+                    new WpfConfirmationService().ShowInfo(
+                        "Update Available",
+                        $"A new version (v{info.Version}) is available.\n\nVisit:\n{info.DownloadUrl}");
                 }
             }
             catch { }

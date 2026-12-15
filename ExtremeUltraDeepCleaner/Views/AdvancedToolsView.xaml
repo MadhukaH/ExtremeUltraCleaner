@@ -1,226 +1,385 @@
 <UserControl x:Class="ExtremeUltraDeepCleaner.Views.AdvancedToolsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="{DynamicResource BackgroundBrush}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="30,24">
-            <Grid Margin="0,0,0,4">
+             Background="{DynamicResource BackgroundBrush}"
+             FontFamily="{StaticResource AppFontFamily}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,26">
+
+            <!-- Header -->
+            <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                <StackPanel Grid.Column="0" Margin="0,0,14,0">
                     <TextBlock Style="{StaticResource PageTitle}" Text="Advanced System Tools"/>
-                    <TextBlock Style="{StaticResource PageSubtitle}" Text="System configuration, safe inspection, and supported Windows maintenance tools" TextWrapping="Wrap"/>
+                    <TextBlock Style="{StaticResource PageSubtitle}" Margin="0" TextWrapping="Wrap"
+                               Text="System configuration, safe read-only inspection, and supported Windows maintenance tools"/>
                 </StackPanel>
-                <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                    <Button Style="{StaticResource SecondaryButton}" Padding="14,8" FontSize="12"
-                            Command="{Binding RefreshSystemInfoCommand}" Margin="0,0,8,4">
-                        Refresh Status
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource SecondaryButton}" Padding="13,7"
+                            Command="{Binding RefreshSystemInfoCommand}" Margin="0,0,8,4"
+                            AutomationProperties.Name="Refresh System Status">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconRefresh}" Width="14" Height="14" Stretch="Uniform"
+                                  Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Refresh Status" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource DangerButton}" Padding="14,8" FontSize="12"
+                    <Button Style="{StaticResource DangerButton}" Padding="13,7"
                             Command="{Binding CancelCommand}" Margin="0,0,0,4"
-                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}">
-                        Cancel
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}"
+                            AutomationProperties.Name="Cancel Advanced Operation">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconCancel}" Width="14" Height="14" Stretch="Uniform"
+                                  Stroke="White" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Cancel" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Button>
                 </WrapPanel>
             </Grid>
 
-            <!-- Warning Banner (Theme-adaptive background for Light & Dark) -->
-            <Border CornerRadius="8" Padding="14" Margin="0,0,0,16"
-                    BorderBrush="{StaticResource WarningBrush}" BorderThickness="1"
-                    Background="{DynamicResource Surface2Brush}">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="⚠ " FontSize="16" Foreground="{StaticResource WarningBrush}"/>
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource WarningBrush}">
+            <!-- Warning Banner (Grid ColumnDefinitions Auto,* — permanently prevents text clipping!) -->
+            <Border CornerRadius="10" Padding="15,12" Margin="0,0,0,14"
+                    BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1"
+                    Background="{DynamicResource WarningSurfaceBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Path Grid.Column="0" Data="{StaticResource IconWarning}" Width="18" Height="18" Stretch="Uniform"
+                          Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.8"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          VerticalAlignment="Top" Margin="0,2,12,0"/>
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="12.5" LineHeight="18"
+                               Foreground="{DynamicResource WarningBrush}">
                         Operations on this page inspect or modify Windows system features (Hibernation, Pagefile, Shadow Copies, Windows.old, Disk Cleanup). They never run during normal cleaning.
                     </TextBlock>
-                </StackPanel>
-            </Border>
-
-            <!-- Fixed Status Banner (No RelativeSource Self bug!) -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16"
-                    Visibility="{Binding AdvancedStatus, Converter={StaticResource NonEmptyStringToVisibilityConverter}}">
-                <TextBlock Text="{Binding AdvancedStatus}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap">
-                    <TextBlock.Foreground>
-                        <SolidColorBrush Color="{Binding AdvancedStatusColor}"/>
-                    </TextBlock.Foreground>
-                </TextBlock>
-            </Border>
-
-            <!-- OP 16 — Hibernation Management -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,12">
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="Hibernation Management (hiberfil.sys)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="{Binding HibernationStatusText}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,2" TextWrapping="Wrap"/>
-                        <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
-                            User-initiated and reversible. Disabling hibernation frees hiberfil.sys space but disables Hibernate and Fast Startup until re-enabled.
-                        </TextBlock>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding EnableHibernationCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="12">
-                            Enable
-                        </Button>
-                        <Button Style="{StaticResource DangerButton}" Command="{Binding DisableHibernationCommand}" Padding="12,8" FontSize="12">
-                            Disable
-                        </Button>
-                    </StackPanel>
                 </Grid>
             </Border>
 
-            <!-- OP 17 — Pagefile Management (Read-Only Detection, Preserves Virtual Memory) -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,12">
+            <!-- Dynamic Status Banner (Live Light/Dark WCAG AA Contrast via DataTriggers) -->
+            <Border CornerRadius="10" BorderThickness="1" Padding="15,12" Margin="0,0,0,14"
+                    Visibility="{Binding AdvancedStatus, Converter={StaticResource NonEmptyStringToVisibilityConverter}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource SuccessSurfaceBrush}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AdvancedStatusColor}" Value="#FF9800">
+                                <Setter Property="Background" Value="{DynamicResource WarningSurfaceBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding AdvancedStatusColor}" Value="#F44336">
+                                <Setter Property="Background" Value="{DynamicResource ErrorSurfaceBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="Pagefile &amp; Virtual Memory Configuration" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="{Binding PagefileStatusText}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,2" TextWrapping="Wrap"/>
-                        <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Path Grid.Column="0" Data="{StaticResource IconInfo}" Width="16" Height="16" Stretch="Uniform"
+                          StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <Setter Property="Stroke" Value="{DynamicResource SuccessBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AdvancedStatusColor}" Value="#FF9800">
+                                        <Setter Property="Stroke" Value="{DynamicResource WarningBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding AdvancedStatusColor}" Value="#F44336">
+                                        <Setter Property="Stroke" Value="{DynamicResource ErrorBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+                    <TextBlock Grid.Column="1" Text="{Binding AdvancedStatus}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AdvancedStatusColor}" Value="#FF9800">
+                                        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding AdvancedStatusColor}" Value="#F44336">
+                                        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
+
+            <!-- OP 16 — Hibernation Management -->
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9"
+                            Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                        <Path Data="{StaticResource IconOpHibernation}" Width="19" Height="19" Stretch="Uniform"
+                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.75"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Hibernation Management (hiberfil.sys)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                <TextBlock Text="REVERSIBLE" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding HibernationStatusText}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,3" TextWrapping="Wrap"/>
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="17">
+                            User-initiated and reversible. Disabling hibernation frees hiberfil.sys space but disables Hibernate and Fast Startup until re-enabled.
+                        </TextBlock>
+                    </StackPanel>
+                    <WrapPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding EnableHibernationCommand}" Margin="0,2,8,2" Padding="14,7">Enable</Button>
+                        <Button Style="{StaticResource DangerButton}" Command="{Binding DisableHibernationCommand}" Margin="0,2,0,2" Padding="14,7">Disable</Button>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+
+            <!-- OP 17 — Pagefile Management -->
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9"
+                            Background="{DynamicResource InfoSurfaceBrush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                        <Path Data="{StaticResource IconOpPagefile}" Width="19" Height="19" Stretch="Uniform"
+                              Stroke="{DynamicResource InfoBrush}" StrokeThickness="1.75"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Pagefile &amp; Virtual Memory Configuration" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{DynamicResource InfoSurfaceBrush}" BorderBrush="{DynamicResource InfoBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                <TextBlock Text="READ-ONLY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}"/>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding PagefileStatusText}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,3" TextWrapping="Wrap"/>
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="17">
                             Virtual memory is preserved safely (obsolete WMIC deletion is never used). Use Windows Performance Options to adjust pagefile size safely.
                         </TextBlock>
                     </StackPanel>
-                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
-                            Command="{Binding OpenVirtualMemoryCommand}" Padding="14,8" FontSize="12">
-                        Virtual Memory UI
+                    <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
+                            Command="{Binding OpenVirtualMemoryCommand}" Padding="13,7">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconExternalLink}" Width="13" Height="13" Stretch="Uniform"
+                                  Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Virtual Memory UI" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Button>
                 </Grid>
             </Border>
 
             <!-- OP 15 — Shadow Copies Management -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,12">
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,10">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="Shadow Copies / System Restore Points" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="{Binding ShadowCopyStatusText}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,2" TextWrapping="Wrap"/>
-                        <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9"
+                            Background="{DynamicResource WarningSurfaceBrush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                        <Path Data="{StaticResource IconOpShadowCopies}" Width="19" Height="19" Stretch="Uniform"
+                              Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.75"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Shadow Copies / System Restore Points" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                <TextBlock Text="PROTECTED" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}"/>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding ShadowCopyStatusText}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,3" TextWrapping="Wrap"/>
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="17">
                             Restore points are protected by default during normal cleaning. Deleting shadow copies is irreversible and requires 'Enable Advanced Tools' in Settings plus explicit confirmation.
                         </TextBlock>
                     </StackPanel>
-                    <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshShadowCopiesCommand}" Margin="0,2,6,2" Padding="10,7" FontSize="12">
-                            Inspect
-                        </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenSystemProtectionCommand}" Margin="0,2,6,2" Padding="10,7" FontSize="12">
-                            System Protection
-                        </Button>
-                        <Button Style="{StaticResource DangerButton}" Command="{Binding DeleteOldestShadowCopyCommand}" Margin="0,2,0,2" Padding="10,7" FontSize="12">
-                            Delete Oldest
-                        </Button>
+                    <WrapPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshShadowCopiesCommand}" Margin="0,2,6,2" Padding="11,7">Inspect</Button>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenSystemProtectionCommand}" Margin="0,2,6,2" Padding="11,7">System Protection</Button>
+                        <Button Style="{StaticResource DangerButton}" Command="{Binding DeleteOldestShadowCopyCommand}" Margin="0,2,0,2" Padding="11,7">Delete Oldest</Button>
                     </WrapPanel>
                 </Grid>
             </Border>
 
             <!-- OP 14 — Windows Installer Cache Safe Inspector -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,12">
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,10">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="Windows Installer Cache (Safe Read-Only Inspector)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="{Binding InstallerCacheStatusText}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,2" TextWrapping="Wrap"/>
-                        <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9"
+                            Background="{DynamicResource InfoSurfaceBrush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                        <Path Data="{StaticResource IconOpInstallerCache}" Width="19" Height="19" Stretch="Uniform"
+                              Stroke="{DynamicResource InfoBrush}" StrokeThickness="1.75"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Windows Installer Cache (Safe Read-Only Inspector)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{DynamicResource InfoSurfaceBrush}" BorderBrush="{DynamicResource InfoBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                <TextBlock Text="READ-ONLY" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}"/>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding InstallerCacheStatusText}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,3" TextWrapping="Wrap"/>
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="17">
                             C:\Windows\Installer and $PatchCache$ are NEVER deleted so application repairs, updates, and uninstallers stay intact. Use DISM Component Store analysis as a safe maintenance alternative.
                         </TextBlock>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding InspectInstallerCacheCommand}" Margin="0,0,8,0" Padding="12,8" FontSize="12">
-                            Inspect
-                        </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaunchDismAnalyzeCommand}" Padding="12,8" FontSize="12">
-                            Analyze WinSxS
-                        </Button>
-                    </StackPanel>
+                    <WrapPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding InspectInstallerCacheCommand}" Margin="0,2,6,2" Padding="12,7">Inspect</Button>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaunchDismAnalyzeCommand}" Margin="0,2,0,2" Padding="12,7">Analyze WinSxS</Button>
+                    </WrapPanel>
                 </Grid>
             </Border>
 
             <!-- OP 13 — Windows.old Supported Cleanup -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,12">
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,10">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="Windows.old (Previous Windows Installation)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="{Binding WindowsOldStatusText}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,2" TextWrapping="Wrap"/>
-                        <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9"
+                            Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                        <Path Data="{StaticResource IconOpWindowsOld}" Width="19" Height="19" Stretch="Uniform"
+                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.75"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="Windows.old (Previous Windows Installation)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" VerticalAlignment="Center">
+                                <TextBlock Text="WINDOWS WORKFLOW" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding WindowsOldStatusText}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,3" TextWrapping="Wrap"/>
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="17">
                             Never deleted manually. Uses supported Windows Disk Cleanup (cleanmgr.exe) or Windows Storage Sense with Administrator confirmation.
                         </TextBlock>
                     </StackPanel>
-                    <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding ScanWindowsOldCommand}" Margin="0,2,6,2" Padding="10,7" FontSize="12">
-                            Scan
-                        </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding CleanWindowsOldCommand}" Margin="0,2,6,2" Padding="10,7" FontSize="12">
-                            Disk Cleanup
-                        </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenStorageSenseCommand}" Margin="0,2,0,2" Padding="10,7" FontSize="12">
-                            Storage Sense
-                        </Button>
+                    <WrapPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding ScanWindowsOldCommand}" Margin="0,2,6,2" Padding="11,7">Scan</Button>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding CleanWindowsOldCommand}" Margin="0,2,6,2" Padding="11,7">Disk Cleanup</Button>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenStorageSenseCommand}" Margin="0,2,0,2" Padding="11,7">Storage Sense</Button>
                     </WrapPanel>
                 </Grid>
             </Border>
 
             <!-- OP 18 — Windows Disk Cleanup Integration -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,12">
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,10">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9"
+                            Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                        <Path Data="{StaticResource IconOpDiskCleanup}" Width="19" Height="19" Stretch="Uniform"
+                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.75"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
                         <TextBlock Text="Windows Disk Cleanup (cleanmgr.exe)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="Runs official Windows Disk Cleanup, awaits actual completion, checks exit codes, and verifies freed drive space." TextWrapping="Wrap"
-                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                        <TextBlock Text="Runs official Windows Disk Cleanup, awaits actual completion, checks exit codes, and verifies freed drive space."
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" LineHeight="17"/>
                     </StackPanel>
-                    <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaunchDiskCleanupCommand}" Margin="0,2,6,2" Padding="10,7" FontSize="12">
-                            Run Interactive
-                        </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding ConfigureDiskCleanupCommand}" Margin="0,2,6,2" Padding="10,7" FontSize="12">
-                            Configure Preset
-                        </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding RunDiskCleanupPresetCommand}" Margin="0,2,0,2" Padding="10,7" FontSize="12">
-                            Run Preset
-                        </Button>
+                    <WrapPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaunchDiskCleanupCommand}" Margin="0,2,6,2" Padding="11,7">Run Interactive</Button>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding ConfigureDiskCleanupCommand}" Margin="0,2,6,2" Padding="11,7">Configure Preset</Button>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding RunDiskCleanupPresetCommand}" Margin="0,2,0,2" Padding="11,7">Run Preset</Button>
                     </WrapPanel>
                 </Grid>
             </Border>
 
             <!-- OP 12 — DNS Flush -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,12">
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,10">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9"
+                            Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                        <Path Data="{StaticResource IconOpDnsCache}" Width="19" Height="19" Stretch="Uniform"
+                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.75"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
                         <TextBlock Text="Flush DNS Cache" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="Clears the Windows DNS resolver cache via ipconfig /flushdns and verifies exit status." TextWrapping="Wrap"
-                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                        <TextBlock Text="Clears the Windows DNS resolver cache via ipconfig /flushdns and verifies exit status."
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" LineHeight="17"/>
                     </StackPanel>
-                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
-                            Command="{Binding FlushDnsCommand}" Padding="16,8" FontSize="12">
-                        Flush DNS
-                    </Button>
+                    <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
+                            Command="{Binding FlushDnsCommand}" Padding="16,7">Flush DNS</Button>
                 </Grid>
             </Border>
 
             <!-- SFC & DISM -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,12">
+            <Border Style="{StaticResource ContentCard}">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="38" CornerRadius="9"
+                            Background="{DynamicResource Surface2Brush}" VerticalAlignment="Top" Margin="0,2,14,0">
+                        <Path Data="{StaticResource IconTerminal}" Width="19" Height="19" Stretch="Uniform"
+                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.75"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
                         <TextBlock Text="System File Checker (SFC) &amp; DISM Image Repair" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
                         <TextBlock Text="Scans and repairs corrupted Windows system files (sfc /scannow) or restores the Windows component store (DISM RestoreHealth)."
-                                   TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" LineHeight="17"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaunchSfcCommand}" Margin="0,0,8,0" Padding="14,8" FontSize="12">
-                            Run SFC
-                        </Button>
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaunchDismCommand}" Padding="14,8" FontSize="12">
-                            Run DISM
-                        </Button>
-                    </StackPanel>
+                    <WrapPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaunchSfcCommand}" Margin="0,2,8,2" Padding="14,7">Run SFC</Button>
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaunchDismCommand}" Margin="0,2,0,2" Padding="14,7">Run DISM</Button>
+                    </WrapPanel>
                 </Grid>
             </Border>
         </StackPanel>

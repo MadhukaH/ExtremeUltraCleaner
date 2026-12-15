@@ -1,172 +1,277 @@
 <UserControl x:Class="ExtremeUltraDeepCleaner.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="{DynamicResource BackgroundBrush}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="30,24">
+             Background="{DynamicResource BackgroundBrush}"
+             FontFamily="{StaticResource AppFontFamily}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,22,28,28">
+
+            <!-- Header -->
             <TextBlock Style="{StaticResource PageTitle}" Text="Settings"/>
-            <TextBlock Style="{StaticResource PageSubtitle}" Text="Configure cleaning behaviour, exclusions, logging, and application preferences"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="Configure cleaning defaults, appearance, retention, exclusions, and update checks"/>
 
             <!-- Save Status Banner -->
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16" Padding="12"
-                    BorderBrush="{StaticResource SuccessBrush}"
+            <Border Background="{DynamicResource SuccessSurfaceBrush}"
+                    BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1"
+                    CornerRadius="8" Margin="0,0,0,16" Padding="14,10"
                     Visibility="{Binding SaveStatus, Converter={StaticResource NonEmptyStringToVisibilityConverter}}">
-                <TextBlock Text="{Binding SaveStatus}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}"/>
-            </Border>
-
-            <!-- Cleaning Settings -->
-            <TextBlock Text="Cleaning" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,8"/>
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16">
-                <StackPanel>
-                    <Grid Margin="0,0,0,10">
-                        <TextBlock Text="Default Cleaning Profile" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                        <ComboBox HorizontalAlignment="Right" Width="160" FontSize="13"
-                                  ItemsSource="{Binding Profiles}"
-                                  SelectedItem="{Binding Settings.DefaultProfile, Mode=TwoWay}"/>
-                    </Grid>
-                    <CheckBox Content="Confirm Medium Risk tasks before cleaning" IsChecked="{Binding Settings.ConfirmMediumRiskTasks}" Margin="0,4"/>
-                    <CheckBox Content="Skip High Risk tasks automatically during normal cleaning" IsChecked="{Binding Settings.SkipHighRiskTasks}" Margin="0,4"/>
-                    <CheckBox Content="Enable Advanced Tools destructive actions (e.g., Shadow Copy cleanup)" IsChecked="{Binding Settings.EnableAdvancedTools}" Margin="0,4"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Interface -->
-            <TextBlock Text="Interface" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,8"/>
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16">
                 <Grid>
-                    <TextBlock Text="Theme" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                    <ComboBox HorizontalAlignment="Right" Width="160" FontSize="13"
-                              ItemsSource="{Binding Themes}"
-                              SelectedItem="{Binding Settings.Theme, Mode=TwoWay}"/>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Path Grid.Column="0" Data="{StaticResource IconCheck}" Width="15" Height="15" Stretch="Uniform"
+                          Stroke="{DynamicResource SuccessBrush}" StrokeThickness="2"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Grid.Column="1" Text="{Binding SaveStatus}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- History & Logging -->
-            <TextBlock Text="History &amp; Logging" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,8"/>
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16">
+            <!-- 1. Cleaning Defaults -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Path Data="{StaticResource IconNavCleaner}" Width="15" Height="15" Stretch="Uniform"
+                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Cleaning Preferences" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,18">
                 <StackPanel>
-                    <CheckBox Content="Keep cleaning history" IsChecked="{Binding Settings.KeepCleaningHistory}" Margin="0,0,0,8"/>
-                    <Grid Margin="0,0,0,10">
-                        <TextBlock Text="History retention (days)" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                        <TextBox HorizontalAlignment="Right" Width="80" Text="{Binding Settings.HistoryRetentionDays, UpdateSourceTrigger=PropertyChanged}"
-                                 Background="{DynamicResource Surface3Brush}" Foreground="{DynamicResource TextBrush}"
-                                 BorderBrush="{DynamicResource BorderBrush}" Padding="6,4"/>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="Default Cleaning Profile" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Text="Selected automatically when opening System Cleaner" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="170"
+                                  ItemsSource="{Binding Profiles}"
+                                  SelectedItem="{Binding Settings.DefaultProfile, Mode=TwoWay}"
+                                  AutomationProperties.Name="Default Cleaning Profile"/>
                     </Grid>
-                    <CheckBox Content="Enable detailed debug logs" IsChecked="{Binding Settings.EnableDetailedLogs}" Margin="0,0,0,8"/>
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
+                    <CheckBox Content="Confirm Medium Risk tasks before cleaning" IsChecked="{Binding Settings.ConfirmMediumRiskTasks}" Margin="0,0,0,10"/>
+                    <CheckBox Content="Skip High Risk tasks automatically during normal cleaning" IsChecked="{Binding Settings.SkipHighRiskTasks}" Margin="0,0,0,10"/>
+                    <CheckBox Content="Enable Advanced Tools destructive actions (e.g., Shadow Copy cleanup)" IsChecked="{Binding Settings.EnableAdvancedTools}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Appearance / Theme -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Path Data="{StaticResource IconPalette}" Width="15" Height="15" Stretch="Uniform"
+                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Interface &amp; Theme" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="Application Theme" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Text="Switch between Fluent Dark, Fluent Light, or follow Windows System preference" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" Width="170"
+                              ItemsSource="{Binding Themes}"
+                              SelectedItem="{Binding Settings.Theme, Mode=TwoWay}"
+                              AutomationProperties.Name="Application Theme"/>
+                </Grid>
+            </Border>
+
+            <!-- 3. History & Logging -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Path Data="{StaticResource IconNavHistory}" Width="15" Height="15" Stretch="Uniform"
+                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="History &amp; Logging" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,18">
+                <StackPanel>
+                    <CheckBox Content="Keep cleaning history" IsChecked="{Binding Settings.KeepCleaningHistory}" Margin="0,0,0,12"/>
+                    <Grid Margin="0,0,0,14">
+                        <TextBlock Text="History retention (days)" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <TextBox HorizontalAlignment="Right" Width="92"
+                                 Text="{Binding Settings.HistoryRetentionDays, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="History Retention Days"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
+                    <CheckBox Content="Enable detailed debug logs" IsChecked="{Binding Settings.EnableDetailedLogs}" Margin="0,0,0,12"/>
                     <Grid>
                         <TextBlock Text="Log retention (days)" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                        <TextBox HorizontalAlignment="Right" Width="80" Text="{Binding Settings.LogRetentionDays, UpdateSourceTrigger=PropertyChanged}"
-                                 Background="{DynamicResource Surface3Brush}" Foreground="{DynamicResource TextBrush}"
-                                 BorderBrush="{DynamicResource BorderBrush}" Padding="6,4"/>
+                        <TextBox HorizontalAlignment="Right" Width="92"
+                                 Text="{Binding Settings.LogRetentionDays, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Log Retention Days"/>
                     </Grid>
                 </StackPanel>
             </Border>
 
-            <!-- Exclusions -->
-            <TextBlock Text="Exclusions" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,8"/>
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16">
+            <!-- 4. Exclusions -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Path Data="{StaticResource IconFilter}" Width="15" Height="15" Stretch="Uniform"
+                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Exclusions" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,18">
                 <StackPanel>
                     <!-- Excluded Folders -->
-                    <TextBlock Text="Excluded Folders (these paths and subfolders are never cleaned):" FontSize="12"
-                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                    <ItemsControl ItemsSource="{Binding ExcludedFolders}" Margin="0,0,0,6">
+                    <TextBlock Text="Excluded Folders (these paths and subfolders are never cleaned)" FontSize="12" FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding ExcludedFolders}" Margin="0,0,0,8">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,2">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding}" FontSize="12" FontFamily="Consolas"
-                                               Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                                    <Button Grid.Column="1" Padding="8,2" FontSize="11" Style="{StaticResource SecondaryButton}"
-                                            Command="{Binding DataContext.RemoveFolderExclusionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}">Remove</Button>
-                                </Grid>
+                                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding}" FontSize="12" FontFamily="{StaticResource AppMonoFontFamily}"
+                                                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <Button Grid.Column="1" Padding="10,4" MinHeight="26" FontSize="11.5" Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding DataContext.RemoveFolderExclusionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">Remove</Button>
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Text="{Binding NewExclusion, UpdateSourceTrigger=PropertyChanged}" Padding="8,6"
-                                 Background="{DynamicResource Surface3Brush}" Foreground="{DynamicResource TextBrush}"
-                                 BorderBrush="{DynamicResource BorderBrush}" FontFamily="Consolas" FontSize="12" Margin="0,0,8,0"/>
-                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="14,6" FontSize="12"
-                                Command="{Binding AddFolderExclusionCommand}">Add Folder</Button>
+                        <TextBox Grid.Column="0" Text="{Binding NewExclusion, UpdateSourceTrigger=PropertyChanged}"
+                                 FontFamily="{StaticResource AppMonoFontFamily}" FontSize="12" Margin="0,0,8,0"
+                                 AutomationProperties.Name="New Excluded Folder Path"/>
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" MinHeight="34" Padding="14,6"
+                                Command="{Binding AddFolderExclusionCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconPlus}" Width="13" Height="13" Stretch="Uniform"
+                                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Add Folder" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
 
                     <!-- Excluded Files -->
-                    <TextBlock Text="Excluded Files (exact file paths):" FontSize="12"
-                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                    <ItemsControl ItemsSource="{Binding ExcludedFiles}" Margin="0,0,0,6">
+                    <TextBlock Text="Excluded Files (exact file paths)" FontSize="12" FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding ExcludedFiles}" Margin="0,0,0,8">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,2">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding}" FontSize="12" FontFamily="Consolas"
-                                               Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                                    <Button Grid.Column="1" Padding="8,2" FontSize="11" Style="{StaticResource SecondaryButton}"
-                                            Command="{Binding DataContext.RemoveFileExclusionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}">Remove</Button>
-                                </Grid>
+                                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding}" FontSize="12" FontFamily="{StaticResource AppMonoFontFamily}"
+                                                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <Button Grid.Column="1" Padding="10,4" MinHeight="26" FontSize="11.5" Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding DataContext.RemoveFileExclusionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">Remove</Button>
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Text="{Binding NewFileExclusion, UpdateSourceTrigger=PropertyChanged}" Padding="8,6"
-                                 Background="{DynamicResource Surface3Brush}" Foreground="{DynamicResource TextBrush}"
-                                 BorderBrush="{DynamicResource BorderBrush}" FontFamily="Consolas" FontSize="12" Margin="0,0,8,0"/>
-                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="14,6" FontSize="12"
-                                Command="{Binding AddFileExclusionCommand}">Add File</Button>
+                        <TextBox Grid.Column="0" Text="{Binding NewFileExclusion, UpdateSourceTrigger=PropertyChanged}"
+                                 FontFamily="{StaticResource AppMonoFontFamily}" FontSize="12" Margin="0,0,8,0"
+                                 AutomationProperties.Name="New Excluded File Path"/>
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" MinHeight="34" Padding="14,6"
+                                Command="{Binding AddFileExclusionCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconPlus}" Width="13" Height="13" Stretch="Uniform"
+                                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Add File" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
 
                     <!-- Excluded Extensions -->
-                    <TextBlock Text="Excluded Extensions (e.g., .bak or *.log):" FontSize="12"
-                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                    <ItemsControl ItemsSource="{Binding ExcludedExtensions}" Margin="0,0,0,6">
+                    <TextBlock Text="Excluded Extensions (e.g., .bak or *.log)" FontSize="12" FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding ExcludedExtensions}" Margin="0,0,0,8">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,2">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding}" FontSize="12" FontFamily="Consolas"
-                                               Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                                    <Button Grid.Column="1" Padding="8,2" FontSize="11" Style="{StaticResource SecondaryButton}"
-                                            Command="{Binding DataContext.RemoveExtensionExclusionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}">Remove</Button>
-                                </Grid>
+                                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding}" FontSize="12" FontFamily="{StaticResource AppMonoFontFamily}"
+                                                   Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="1" Padding="10,4" MinHeight="26" FontSize="11.5" Style="{StaticResource SecondaryButton}"
+                                                Command="{Binding DataContext.RemoveExtensionExclusionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">Remove</Button>
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Text="{Binding NewExtensionExclusion, UpdateSourceTrigger=PropertyChanged}" Padding="8,6"
-                                 Background="{DynamicResource Surface3Brush}" Foreground="{DynamicResource TextBrush}"
-                                 BorderBrush="{DynamicResource BorderBrush}" FontFamily="Consolas" FontSize="12" Margin="0,0,8,0"/>
-                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="14,6" FontSize="12"
-                                Command="{Binding AddExtensionExclusionCommand}">Add Ext</Button>
+                        <TextBox Grid.Column="0" Text="{Binding NewExtensionExclusion, UpdateSourceTrigger=PropertyChanged}"
+                                 FontFamily="{StaticResource AppMonoFontFamily}" FontSize="12" Margin="0,0,8,0"
+                                 AutomationProperties.Name="New Excluded Extension"/>
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" MinHeight="34" Padding="14,6"
+                                Command="{Binding AddExtensionExclusionCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconPlus}" Width="13" Height="13" Stretch="Uniform"
+                                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Add Ext" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
                 </StackPanel>
             </Border>
 
-            <!-- Updates -->
-            <TextBlock Text="Updates" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,8"/>
-            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,16">
+            <!-- 5. Updates -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Path Data="{StaticResource IconCloudCheck}" Width="15" Height="15" Stretch="Uniform"
+                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Updates" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Border Style="{StaticResource ContentCard}" Margin="0,0,0,20">
                 <StackPanel>
                     <CheckBox Content="Check for updates on startup (read-only; never auto-installs)"
-                              IsChecked="{Binding Settings.CheckForUpdatesOnStartup}" Margin="0,0,0,10"/>
+                              IsChecked="{Binding Settings.CheckForUpdatesOnStartup}" Margin="0,0,0,12"/>
                     <WrapPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource SecondaryButton}" Padding="14,8" FontSize="12"
-                                Command="{Binding CheckUpdatesCommand}" Margin="0,0,12,4">
-                            Check for Updates Now
+                        <Button Style="{StaticResource SecondaryButton}" Padding="14,7"
+                                Command="{Binding CheckUpdatesCommand}" Margin="0,0,12,4"
+                                AutomationProperties.Name="Check for Updates Now">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconRefresh}" Width="13" Height="13" Stretch="Uniform"
+                                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Check for Updates Now" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Button>
-                        <TextBlock Text="{Binding UpdateStatus}" FontSize="12" VerticalAlignment="Center"
+                        <TextBlock Text="{Binding UpdateStatus}" FontSize="12.5" VerticalAlignment="Center"
                                    Foreground="{DynamicResource PrimaryBrush}" TextWrapping="Wrap"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
-            <!-- Save -->
-            <Button Style="{StaticResource ModernButton}" Padding="28,12" HorizontalAlignment="Left"
-                    Command="{Binding SaveCommand}">
-                SAVE SETTINGS
+            <!-- Save CTA -->
+            <Button Style="{StaticResource ModernButton}" Padding="24,10" HorizontalAlignment="Left"
+                    Command="{Binding SaveCommand}"
+                    AutomationProperties.Name="Save Settings">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="{StaticResource IconSave}" Width="15" Height="15" Stretch="Uniform"
+                          Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Save Settings" VerticalAlignment="Center"/>
+                </StackPanel>
             </Button>
         </StackPanel>
     </ScrollViewer>

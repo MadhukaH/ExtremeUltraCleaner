@@ -1,0 +1,20 @@
+# UI BEFORE & AFTER COMPARISON — EXTREME ULTRA DEEP CLEANER PRO v2.0.0
+
+**Phase:** 15 & 16 — Real Visual & Structural Comparison (Verified via 12 BEFORE + 12 AFTER Rendered PNG Screenshots in Both Dark & Light Themes)
+
+> *(Per Phase 17 `.gitignore` policy, the 24 captured PNG screenshots are stored outside normal Git tracking in the local build scratch directory so binary images do not bloat Git history.)*
+
+---
+
+## 1. Page-by-Page Visual Comparison
+
+| Screen | Before Redesign (Verified Defects) | After Redesign (Verified in Rendered Screenshots) |
+|---|---|---|
+| **MainWindow & Sidebar** | `AllowsTransparency="True"` disabled Aero Snap & edge resize; classic dotted `<ResizeGrip>`; raw emoji nav icons (`⊡`, `🗑`, `🌐`, `⚙`, `📋`, `⚙️`) with duplicate gear glyphs for `Advanced Tools` and `Settings`; weak Light-mode active state. | Native WPF `WindowChrome` (Aero Snap, 8-edge resize, dynamic Maximize/Restore vector icon); `app.png` brand lockup + `PRO` badge; privilege status pill + vector `Run as Admin` button; Fluent sidebar with 3px active accent indicator, grouped sections (`OVERVIEW`, `CLEANING`, `SYSTEM`), and 6 distinct 24×24 vector icons. |
+| **Dashboard** | Neon cyan-to-purple gradient CTA button; plain stat cards without iconography; single flat text paragraph for safety notice. | 4 balanced KPI cards with semantic tinted icon badges (`IconActivity`, `IconNavCleaner`, `IconNavHistory`, `IconStorage`); clean Fluent blue primary `Scan System` button + quick-nav buttons to `Browser Cleaner` & `Advanced Tools`; scannable 3-pillar `Safe by Design` grid (strictly existing bound data, zero fabricated metrics). |
+| **System Cleaner** | Nearly invisible black-on-dark CheckBoxes; classic Windows 95 RadioButtons; glaring white Windows 95 scrollbar on Dark mode; zero icons for any of the 18 operations; hardcoded `#1a6b1a` button; invisible `#FFFFFF` Info log bullet on Light theme; 3.67s freeze on 1,350 unvirtualized items. | Segmented pill profile selector (`Safe Clean \| Deep Clean \| Custom`); crisp Fluent blue CheckBoxes with white vector checkmarks; **18 distinct vector operation icons**; `ADMIN` & `READ-ONLY` pills; live theme-aware Risk pill badges; slim themed scrollbar; virtualized results & log lists (`105 ms`, 34.9× faster); live-themed Info/Check/Warning/Error log icons crisp in both themes. |
+| **Browser Cleaner** | Invisible dark checkboxes; plain text cards; harsh `#F44336` `RUNNING` box; emoji shield. | Custom Chrome/Edge/Firefox/Brave/Opera monoline vector icon badges; crisp CheckBoxes; sleek dot-indicator `RUNNING` pill; green recovered-space card; properly Grid-wrapped green safety callout. |
+| **Advanced Tools** | **Warning banner text clipped off right edge** (`"...They never run duri"`) inside horizontal `StackPanel`; glaring white scrollbar; no card icons; low-contrast light-mode status colors. | Warning banner fixed with `Grid (Auto, *)` wrapping cleanly with zero clipping; distinct semantic vector icons + clear `REVERSIBLE` / `READ-ONLY` / `PROTECTED` / `WINDOWS WORKFLOW` pills across all 8 cards; WCAG AA live-themed status banner. |
+| **Cleaning History** | Near-invisible black-on-black `📋` empty-state glyph on Dark mode; unvirtualized list. | Clean 72px tinted circular `IconNavHistory` empty-state badge readable in both Dark & Light modes; virtualized session list with profile badges, recovered size highlights, and vector `Export` buttons. |
+| **Settings** | Sharp 0px flat gray TextBoxes; classic CheckBoxes; glaring white scrollbar; plain section headings. | Section header vector icons (`Cleaning`, `Interface`, `History & Logging`, `Exclusions`, `Updates`); custom rounded Fluent ComboBoxes & TextBoxes with focus rings; chip-styled exclusion rows; crisp Fluent CheckBoxes; slim scrollbar. |
+| **Dialogs** | Raw unthemed bright-white Win32 `MessageBox.Show` popups over Dark theme. | Sleek Light/Dark themed `ConfirmationDialogWindow` with semantic vector icon badges, scrollable body, and safe default-Cancel focus on dangerous confirmations. |

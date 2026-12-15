@@ -11,6 +11,7 @@ using System.Windows.Media;
 
 namespace ExtremeUltraDeepCleaner.Tests
 {
+    [Collection("WpfStaUi")]
     public class Stage14UiValidationTests
     {
         private sealed class ApproveAllConfirmation : IConfirmationService

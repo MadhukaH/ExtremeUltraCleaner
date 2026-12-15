@@ -11,6 +11,7 @@ using System.Windows;
 
 namespace ExtremeUltraDeepCleaner.Tests
 {
+    [Collection("WpfStaUi")]
     public class ViewModelsAndUiIntegrationTests
     {
         private sealed class FakeConfirmationService : IConfirmationService

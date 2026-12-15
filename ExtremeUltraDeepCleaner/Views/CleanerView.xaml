@@ -1,233 +1,437 @@
 <UserControl x:Class="ExtremeUltraDeepCleaner.Views.CleanerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="{DynamicResource BackgroundBrush}">
+             Background="{DynamicResource BackgroundBrush}"
+             FontFamily="{StaticResource AppFontFamily}">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>  <!-- Header + Profile Tabs -->
-            <RowDefinition Height="Auto"/>  <!-- Summary Bar -->
-            <RowDefinition Height="*"/>     <!-- Results List / Empty State -->
-            <RowDefinition Height="Auto"/>  <!-- Progress & Log Panel -->
+            <RowDefinition Height="Auto"/>  <!-- Header + Segmented Profile Selector -->
+            <RowDefinition Height="Auto"/>  <!-- Summary & Bulk Selection Bar -->
+            <RowDefinition Height="*"/>     <!-- Virtualized Results List / Empty State -->
+            <RowDefinition Height="Auto"/>  <!-- Progress, Summary Report & Virtualized Log -->
             <RowDefinition Height="Auto"/>  <!-- Action Buttons -->
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <StackPanel Grid.Row="0" Margin="30,24,30,0">
-            <TextBlock Style="{StaticResource PageTitle}" Text="System Cleaner"/>
-            <TextBlock Style="{StaticResource PageSubtitle}" Text="Scan → Review → Select → Confirm → Clean"/>
+        <!-- Header & Segmented Profile Selector -->
+        <Grid Grid.Row="0" Margin="28,22,28,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-            <!-- Profile Tabs (Two-Way Enum Binding) -->
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                <RadioButton Content="Safe Clean" Margin="0,0,14,0"
-                             GroupName="Profile"
-                             IsChecked="{Binding SelectedProfile, Mode=TwoWay, Converter={StaticResource ProfileEnumEqualsConverter}, ConverterParameter=Safe}"
-                             IsEnabled="{Binding IsIdle}"
-                             Foreground="{DynamicResource TextBrush}" FontSize="13"/>
-                <RadioButton Content="Deep Clean" Margin="0,0,14,0"
-                             GroupName="Profile"
-                             IsChecked="{Binding SelectedProfile, Mode=TwoWay, Converter={StaticResource ProfileEnumEqualsConverter}, ConverterParameter=Deep}"
-                             IsEnabled="{Binding IsIdle}"
-                             Foreground="{DynamicResource TextBrush}" FontSize="13"/>
-                <RadioButton Content="Custom" Margin="0,0,8,0"
-                             GroupName="Profile"
-                             IsChecked="{Binding SelectedProfile, Mode=TwoWay, Converter={StaticResource ProfileEnumEqualsConverter}, ConverterParameter=Custom}"
-                             IsEnabled="{Binding IsIdle}"
-                             Foreground="{DynamicResource TextBrush}" FontSize="13"/>
+            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <TextBlock Style="{StaticResource PageTitle}" Text="System Cleaner"/>
+                <TextBlock Style="{StaticResource PageSubtitle}" Margin="0"
+                           Text="Scan → Review → Select → Confirm → Clean"/>
             </StackPanel>
-        </StackPanel>
 
-        <!-- Summary Bar -->
-        <Border Grid.Row="1" Margin="30,0,30,12"
-                Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="16,12"
+            <!-- Segmented Profile Selector (Two-Way Enum Binding Preserved) -->
+            <Border Grid.Column="1" VerticalAlignment="Center"
+                    Background="{DynamicResource Surface2Brush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="3">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource SegmentedRadioButton}" Content="Safe Clean"
+                                 GroupName="Profile"
+                                 IsChecked="{Binding SelectedProfile, Mode=TwoWay, Converter={StaticResource ProfileEnumEqualsConverter}, ConverterParameter=Safe}"
+                                 IsEnabled="{Binding IsIdle}"
+                                 AutomationProperties.Name="Safe Clean Profile"/>
+                    <RadioButton Style="{StaticResource SegmentedRadioButton}" Content="Deep Clean"
+                                 GroupName="Profile"
+                                 IsChecked="{Binding SelectedProfile, Mode=TwoWay, Converter={StaticResource ProfileEnumEqualsConverter}, ConverterParameter=Deep}"
+                                 IsEnabled="{Binding IsIdle}"
+                                 AutomationProperties.Name="Deep Clean Profile"/>
+                    <RadioButton Style="{StaticResource SegmentedRadioButton}" Content="Custom"
+                                 GroupName="Profile"
+                                 IsChecked="{Binding SelectedProfile, Mode=TwoWay, Converter={StaticResource ProfileEnumEqualsConverter}, ConverterParameter=Custom}"
+                                 IsEnabled="{Binding IsIdle}"
+                                 AutomationProperties.Name="Custom Clean Profile"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Summary & Selection Toolbar -->
+        <Border Grid.Row="1" Margin="28,0,28,12"
+                Background="{DynamicResource Surface2Brush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="10" Padding="16,10"
                 Visibility="{Binding HasScanResults, Converter={StaticResource BoolToVisibilityConverter}}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Selected to Clean: " FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding TotalFoundSize}" FontSize="18" FontWeight="Bold"
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Selected to Clean: " FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding TotalFoundSize}" FontFamily="{StaticResource AppDisplayFontFamily}"
+                               FontSize="17" FontWeight="Bold"
                                Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text=" · " FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding TotalFoundFiles}" FontSize="14"
-                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12"
-                            Command="{Binding SelectAllCommand}" Margin="0,0,8,0">Select All</Button>
-                    <Button Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12"
-                            Command="{Binding SelectNoneCommand}">Select None</Button>
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TotalFoundFiles}" FontSize="11.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </Border>
+                </WrapPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource SecondaryButton}" Padding="10,5" MinHeight="28" FontSize="12"
+                            Command="{Binding SelectAllCommand}" Margin="0,0,8,0"
+                            AutomationProperties.Name="Select All Categories">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconCheckSquare}" Width="13" Height="13" Stretch="Uniform"
+                                  Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Select All" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButton}" Padding="10,5" MinHeight="28" FontSize="12"
+                            Command="{Binding SelectNoneCommand}"
+                            AutomationProperties.Name="Deselect All Categories">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconSquare}" Width="13" Height="13" Stretch="Uniform"
+                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Select None" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- Results List -->
-        <Grid Grid.Row="2" Margin="30,0,30,0">
-            <!-- Empty State (Fixed: uses InverseBoolToVisibilityConverter!) -->
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Visibility="{Binding HasScanResults, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                <TextBlock Text="🔍" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,16"/>
-                <TextBlock Text="No scan results yet" FontSize="18" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Press SCAN SYSTEM to analyse your PC safely (read-only)" FontSize="13"
-                           Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
-            </StackPanel>
+        <!-- Scan Results List / Empty State -->
+        <Grid Grid.Row="2" Margin="28,0,28,0">
 
-            <!-- Results -->
-            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="0"
+            <!-- Empty State -->
+            <Border Style="{StaticResource ContentCard}"
+                    Visibility="{Binding HasScanResults, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                    <Border Width="72" Height="72" CornerRadius="36"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            HorizontalAlignment="Center" Margin="0,0,0,16">
+                        <Path Data="{StaticResource IconScan}" Width="32" Height="32" Stretch="Uniform"
+                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.6"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="No scan results yet" FontFamily="{StaticResource AppDisplayFontFamily}"
+                               FontSize="17" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Press Scan System below to inspect temporary files, caches, and logs safely (read-only)."
+                               FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" MaxWidth="440"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Virtualized Results List -->
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="0"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                     Visibility="{Binding HasScanResults, Converter={StaticResource BoolToVisibilityConverter}}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding ScanResults}" Margin="0,4">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Padding="16,12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>  <!-- Checkbox -->
-                                            <ColumnDefinition Width="*"/>     <!-- Info -->
-                                            <ColumnDefinition Width="105"/>   <!-- Size -->
-                                            <ColumnDefinition Width="85"/>    <!-- Files -->
-                                            <ColumnDefinition Width="95"/>    <!-- Risk Badge -->
-                                        </Grid.ColumnDefinitions>
+                <ListBox Style="{StaticResource VirtualizedListBox}"
+                         ItemsSource="{Binding ScanResults}"
+                         AutomationProperties.Name="Scan Results List">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="RowBorder" Padding="14,11"
+                                    Background="Transparent"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="0,0,0,1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/> <!-- CheckBox -->
+                                        <ColumnDefinition Width="Auto"/> <!-- Distinct Operation Vector Icon -->
+                                        <ColumnDefinition Width="*"/>    <!-- Name, Tags, Description & Status Note -->
+                                        <ColumnDefinition Width="115"/>  <!-- Size & File Count -->
+                                        <ColumnDefinition Width="104"/>  <!-- Live Theme-Aware Risk Badge -->
+                                    </Grid.ColumnDefinitions>
 
-                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                  VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <CheckBox Grid.Column="0"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              VerticalAlignment="Center" Margin="0,0,12,0"
+                                              AutomationProperties.Name="{Binding CategoryName}"/>
 
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                                            <TextBlock Text="{Binding CategoryName}" FontSize="13" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource TextBrush}"/>
-                                            <TextBlock Text="{Binding Description}" FontSize="11"
-                                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                                       TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                            <TextBlock Text="{Binding StatusNote}" FontSize="11" FontStyle="Italic"
-                                                       Foreground="{StaticResource WarningBrush}"
-                                                       TextWrapping="Wrap" Margin="0,3,0,0"
-                                                       Visibility="{Binding StatusNote, Converter={StaticResource NonEmptyStringToVisibilityConverter}}"/>
-                                        </StackPanel>
+                                    <!-- Distinct Vector Icon Badge for Each of the 18 Operations -->
+                                    <Border Grid.Column="1" Width="34" Height="34" CornerRadius="8"
+                                            Background="{DynamicResource Surface2Brush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1"
+                                            VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <Path Data="{Binding CategoryId, Converter={StaticResource CategoryIdToIconConverter}}"
+                                              Width="17" Height="17" Stretch="Uniform"
+                                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.75"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
 
-                                        <TextBlock Grid.Column="2" Text="{Binding FormattedSize}" VerticalAlignment="Center"
-                                                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
-                                                   HorizontalAlignment="Right"/>
+                                    <!-- Operation Metadata -->
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding CategoryName}" FontSize="13.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
 
-                                        <TextBlock Grid.Column="3" Text="{Binding FormattedFileCount}" VerticalAlignment="Center"
-                                                   FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
-                                                   HorizontalAlignment="Center"/>
+                                            <!-- Admin Indicator Pill -->
+                                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="5,1"
+                                                    Background="{DynamicResource Surface2Brush}"
+                                                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <TextBlock Text="ADMIN" FontSize="9.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            </Border>
 
-                                        <!-- Risk Badge -->
-                                        <Border Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                                CornerRadius="4" Padding="8,4">
-                                            <Border.Background>
-                                                <SolidColorBrush Color="{Binding RiskColor}"/>
-                                            </Border.Background>
-                                            <TextBlock Text="{Binding RiskText}" FontSize="10" FontWeight="SemiBold"
-                                                       Foreground="White"/>
+                                            <!-- Read-Only Inspection Pill (Op 14 Installer Cache) -->
+                                            <Border Margin="6,0,0,0" CornerRadius="4" Padding="6,1"
+                                                    Background="{DynamicResource InfoSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource InfoBrush}" BorderThickness="1"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding CategoryId, Converter={StaticResource CategoryIdToReadOnlyVisibilityConverter}}">
+                                                <TextBlock Text="READ-ONLY" FontSize="9.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource InfoBrush}"/>
+                                            </Border>
+                                        </WrapPanel>
+
+                                        <TextBlock Text="{Binding Description}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextWrapping="Wrap" Margin="0,2,0,0"/>
+
+                                        <Border Margin="0,5,0,0" CornerRadius="5" Padding="8,4"
+                                                Background="{DynamicResource WarningSurfaceBrush}"
+                                                Visibility="{Binding StatusNote, Converter={StaticResource NonEmptyStringToVisibilityConverter}}">
+                                            <TextBlock Text="{Binding StatusNote}" FontSize="11" FontWeight="Medium"
+                                                       Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"/>
                                         </Border>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                                    </StackPanel>
+
+                                    <!-- Size & Count Stacked Cleanly -->
+                                    <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding FormattedSize}" FontSize="13.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding FormattedFileCount}" FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" Margin="0,1,0,0"/>
+                                    </StackPanel>
+
+                                    <!-- Live Theme-Aware Risk Classification Pill -->
+                                    <Border Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                            CornerRadius="10" Padding="10,4" BorderThickness="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Risk}" Value="Low">
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSurfaceBrush}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Risk}" Value="Medium">
+                                                        <Setter Property="Background" Value="{DynamicResource WarningSurfaceBrush}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Risk}" Value="High">
+                                                        <Setter Property="Background" Value="{DynamicResource ErrorSurfaceBrush}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Risk}" Value="Critical">
+                                                        <Setter Property="Background" Value="{DynamicResource CriticalSurfaceBrush}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource CriticalBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding RiskText}" FontSize="10.5" FontWeight="SemiBold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Risk}" Value="Low">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Risk}" Value="Medium">
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Risk}" Value="High">
+                                                            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Risk}" Value="Critical">
+                                                            <Setter Property="Foreground" Value="{DynamicResource CriticalBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                </Trigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </Border>
         </Grid>
 
-        <!-- Progress, Summary Report & Live Log Panel (visible during Scan, Clean, and Report) -->
-        <Border Grid.Row="3" Margin="30,12,30,0"
-                Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="16"
+        <!-- Progress, Summary Report & Virtualized Live Operation Log -->
+        <Border Grid.Row="3" Margin="28,12,28,0"
+                Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="16,14"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                 Visibility="{Binding ShowProgressPanel, Converter={StaticResource BoolToVisibilityConverter}}">
             <StackPanel>
-                <Grid Margin="0,0,0,4">
-                    <StackPanel>
-                        <TextBlock Text="{Binding CurrentTask}" FontSize="13" FontWeight="SemiBold"
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="{Binding CurrentTask}" FontSize="13.5" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="{Binding CurrentItem}" FontSize="11"
+                        <TextBlock Text="{Binding CurrentItem}" FontSize="11.5"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    TextTrimming="CharacterEllipsis"
                                    Visibility="{Binding CurrentItem, Converter={StaticResource NonEmptyStringToVisibilityConverter}}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding OverallProgress, StringFormat=\{0:F0\}%}"
-                               HorizontalAlignment="Right" VerticalAlignment="Top" FontSize="13" FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryBrush}"/>
+                    <Border Grid.Column="1" VerticalAlignment="Top"
+                            Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="8,3">
+                        <TextBlock Text="{Binding OverallProgress, StringFormat=\{0:F0\}%}"
+                                   FontSize="12" FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryBrush}"/>
+                    </Border>
                 </Grid>
 
                 <ProgressBar Style="{StaticResource ModernProgressBar}"
-                             Value="{Binding OverallProgress}" Maximum="100" Margin="0,4,0,8"/>
+                             Value="{Binding OverallProgress}" Maximum="100" Margin="0,2,0,10"/>
 
-                <UniformGrid Columns="4" Margin="0,2,0,0">
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding FilesDeleted}" FontSize="17" FontWeight="Bold"
-                                   Foreground="{StaticResource SuccessBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Deleted" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding FilesSkipped}" FontSize="17" FontWeight="Bold"
-                                   Foreground="{StaticResource WarningBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Skipped" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding Errors}" FontSize="17" FontWeight="Bold"
-                                   Foreground="{StaticResource ErrorBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Errors" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding SpaceRecovered}" FontSize="17" FontWeight="Bold"
-                                   Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Recovered" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                    </StackPanel>
+                <!-- 4 KPI Summary Metrics -->
+                <UniformGrid Columns="4">
+                    <Border Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding FilesDeleted}" FontSize="16" FontWeight="Bold"
+                                       Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Deleted" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding FilesSkipped}" FontSize="16" FontWeight="Bold"
+                                       Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Skipped" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding Errors}" FontSize="16" FontWeight="Bold"
+                                       Foreground="{DynamicResource ErrorBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Errors" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="10,6">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding SpaceRecovered}" FontSize="16" FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Recovered" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
                 </UniformGrid>
 
-                <!-- Live Operation Log -->
-                <Border Margin="0,8,0,0" Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="8"
-                        MaxHeight="88"
+                <!-- Virtualized Live Operation Log (Fixes 3.67s Large-List Lag & Light-Theme Invisible Info Icon) -->
+                <Border Margin="0,10,0,0" Background="{DynamicResource Surface2Brush}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                        CornerRadius="8" Padding="6,4"
                         Visibility="{Binding HasLogs, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding LogMessages}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,1">
-                                        <Run Text="{Binding FormattedTime, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <Run Text=" "/>
-                                        <Run Text="{Binding LevelIcon, Mode=OneWay}">
-                                            <Run.Foreground>
-                                                <SolidColorBrush Color="{Binding LevelColor}"/>
-                                            </Run.Foreground>
-                                        </Run>
-                                        <Run Text=" "/>
-                                        <Run Text="{Binding Message, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/>
-                                    </TextBlock>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                    <ListBox Style="{StaticResource VirtualizedListBox}"
+                             ItemsSource="{Binding LogMessages}"
+                             MaxHeight="92"
+                             AutomationProperties.Name="Live Operation Log">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding FormattedTime, Mode=OneWay}"
+                                               FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Path Grid.Column="1"
+                                          Data="{Binding Level, Converter={StaticResource LogLevelToIconConverter}}"
+                                          Width="12" Height="12" Stretch="Uniform"
+                                          StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <Path.Style>
+                                            <Style TargetType="Path">
+                                                <Setter Property="Stroke" Value="{DynamicResource InfoBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Debug">
+                                                        <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Success">
+                                                        <Setter Property="Stroke" Value="{DynamicResource SuccessBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Warning">
+                                                        <Setter Property="Stroke" Value="{DynamicResource WarningBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="Error">
+                                                        <Setter Property="Stroke" Value="{DynamicResource ErrorBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
+                                    <TextBlock Grid.Column="2" Text="{Binding Message, Mode=OneWay}"
+                                               FontFamily="{StaticResource AppMonoFontFamily}" FontSize="11"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </Border>
             </StackPanel>
         </Border>
 
-        <!-- Action Buttons -->
-        <Border Grid.Row="4" Margin="30,10,30,16" Padding="0">
+        <!-- Primary Action Bar -->
+        <Border Grid.Row="4" Margin="28,12,28,18">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <WrapPanel Grid.Column="0" Orientation="Horizontal">
-                    <Button Style="{StaticResource ModernButton}" Padding="26,12" FontSize="14" Margin="0,0,10,4"
-                            Command="{Binding ScanCommand}">
-                        SCAN SYSTEM
+                    <Button Style="{StaticResource ModernButton}" Padding="22,10" Margin="0,0,10,4"
+                            Command="{Binding ScanCommand}"
+                            AutomationProperties.Name="Scan System">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconScan}" Width="15" Height="15" Stretch="Uniform"
+                                  Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Scan System" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource ModernButton}" Padding="26,12" FontSize="14" Margin="0,0,10,4"
-                            Command="{Binding CleanSelectedCommand}" Background="#1a6b1a">
-                        CLEAN SELECTED
+                    <Button Style="{StaticResource SuccessButton}" Padding="22,10" Margin="0,0,10,4"
+                            Command="{Binding CleanSelectedCommand}"
+                            AutomationProperties.Name="Clean Selected Categories">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconNavCleaner}" Width="15" Height="15" Stretch="Uniform"
+                                  Stroke="White" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Clean Selected" VerticalAlignment="Center"/>
+                        </StackPanel>
                     </Button>
                 </WrapPanel>
+
                 <!-- Visible during BOTH Scanning and Cleaning -->
-                <Button Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource DangerButton}" Padding="18,12"
+                <Button Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Style="{StaticResource DangerButton}" Padding="16,10" MinHeight="36"
                         Command="{Binding CancelCommand}"
-                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}">
-                    CANCEL
+                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}"
+                        AutomationProperties.Name="Cancel Active Operation">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconCancel}" Width="15" Height="15" Stretch="Uniform"
+                              Stroke="White" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Cancel" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
             </Grid>
         </Border>

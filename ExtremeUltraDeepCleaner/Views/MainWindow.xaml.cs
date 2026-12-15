@@ -46,13 +46,27 @@ namespace ExtremeUltraDeepCleaner.Views
             if (RootBorder == null) return;
             if (WindowState == WindowState.Maximized)
             {
-                RootBorder.CornerRadius = new CornerRadius(0);
+                RootBorder.Margin = new Thickness(7);
                 RootBorder.BorderThickness = new Thickness(0);
+                if (MaximizeRestoreIcon != null && Application.Current?.TryFindResource("IconWinRestore") is System.Windows.Media.Geometry restoreGeo)
+                    MaximizeRestoreIcon.Data = restoreGeo;
+                if (MaximizeRestoreButton != null)
+                {
+                    MaximizeRestoreButton.ToolTip = "Restore Down";
+                    System.Windows.Automation.AutomationProperties.SetName(MaximizeRestoreButton, "Restore Window");
+                }
             }
             else
             {
-                RootBorder.CornerRadius = new CornerRadius(10);
+                RootBorder.Margin = new Thickness(0);
                 RootBorder.BorderThickness = new Thickness(1);
+                if (MaximizeRestoreIcon != null && Application.Current?.TryFindResource("IconWinMaximize") is System.Windows.Media.Geometry maxGeo)
+                    MaximizeRestoreIcon.Data = maxGeo;
+                if (MaximizeRestoreButton != null)
+                {
+                    MaximizeRestoreButton.ToolTip = "Maximize";
+                    System.Windows.Automation.AutomationProperties.SetName(MaximizeRestoreButton, "Maximize Window");
+                }
             }
         }
 

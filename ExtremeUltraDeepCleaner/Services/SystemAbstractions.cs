@@ -51,6 +51,21 @@ namespace ExtremeUltraDeepCleaner.Services
             bool confirmed = false;
             DispatcherHelper.Invoke(() =>
             {
+                if (CanShowThemedDialog())
+                {
+                    var dialog = new Views.Dialogs.ConfirmationDialogWindow(
+                        title,
+                        message,
+                        isDangerous ? Views.Dialogs.DialogTone.Danger : Views.Dialogs.DialogTone.Question,
+                        showCancelButton: true,
+                        confirmLabel: isDangerous ? "Yes, Proceed" : "Continue",
+                        cancelLabel: "Cancel");
+
+                    AttachOwnerSafely(dialog);
+                    confirmed = dialog.ShowDialog() == true;
+                    return;
+                }
+
                 var result = MessageBox.Show(
                     message,
                     title,
@@ -63,13 +78,59 @@ namespace ExtremeUltraDeepCleaner.Services
         }
 
         public void ShowInfo(string title, string message) =>
-            DispatcherHelper.Invoke(() => MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information));
+            ShowNotification(title, message, Views.Dialogs.DialogTone.Info, MessageBoxImage.Information);
 
         public void ShowWarning(string title, string message) =>
-            DispatcherHelper.Invoke(() => MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Warning));
+            ShowNotification(title, message, Views.Dialogs.DialogTone.Warning, MessageBoxImage.Warning);
 
         public void ShowError(string title, string message) =>
-            DispatcherHelper.Invoke(() => MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error));
+            ShowNotification(title, message, Views.Dialogs.DialogTone.Error, MessageBoxImage.Error);
+
+        private static void ShowNotification(string title, string message, Views.Dialogs.DialogTone tone, MessageBoxImage fallbackIcon)
+        {
+            DispatcherHelper.Invoke(() =>
+            {
+                if (CanShowThemedDialog())
+                {
+                    var dialog = new Views.Dialogs.ConfirmationDialogWindow(
+                        title,
+                        message,
+                        tone,
+                        showCancelButton: false,
+                        confirmLabel: "OK");
+
+                    AttachOwnerSafely(dialog);
+                    dialog.ShowDialog();
+                    return;
+                }
+
+                MessageBox.Show(message, title, MessageBoxButton.OK, fallbackIcon);
+            });
+        }
+
+        private static bool CanShowThemedDialog() =>
+            Application.Current != null &&
+            Application.Current.Resources.MergedDictionaries.Count > 0;
+
+        private static void AttachOwnerSafely(Window dialog)
+        {
+            try
+            {
+                var owner = Application.Current?.MainWindow;
+                if (owner != null && owner.IsLoaded && owner.IsVisible)
+                {
+                    dialog.Owner = owner;
+                }
+                else
+                {
+                    dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+                }
+            }
+            catch
+            {
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════════════════

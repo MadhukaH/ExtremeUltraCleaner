@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- EXTREME ULTRA DEEP CLEANER PRO — FLUENT DESIGN TOKENS           -->
+    <!-- Centralized typography, spacing, radii, sizing & default Dark   -->
+    <!-- semantic palette (live-updated via ThemeManager + DynamicRes)   -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- Typography -->
+    <FontFamily x:Key="AppFontFamily">Segoe UI Variable Text, Segoe UI, Arial</FontFamily>
+    <FontFamily x:Key="AppDisplayFontFamily">Segoe UI Variable Display, Segoe UI, Arial</FontFamily>
+    <FontFamily x:Key="AppMonoFontFamily">Cascadia Mono, Consolas, Courier New</FontFamily>
+
+    <sys:Double x:Key="FontSizeCaption">11</sys:Double>
+    <sys:Double x:Key="FontSizeBodySmall">12</sys:Double>
+    <sys:Double x:Key="FontSizeBody">13</sys:Double>
+    <sys:Double x:Key="FontSizeSubheader">15</sys:Double>
+    <sys:Double x:Key="FontSizeCardTitle">14</sys:Double>
+    <sys:Double x:Key="FontSizeStatValue">22</sys:Double>
+    <sys:Double x:Key="FontSizePageTitle">24</sys:Double>
+
+    <!-- Radii -->
+    <CornerRadius x:Key="RadiusSmall">4</CornerRadius>
+    <CornerRadius x:Key="RadiusControl">6</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">10</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">12</CornerRadius>
+    <CornerRadius x:Key="RadiusWindow">8</CornerRadius>
+
+    <!-- Spacing & Sizing -->
+    <Thickness x:Key="PageMargin">28,22,28,24</Thickness>
+    <Thickness x:Key="CardPadding">18,16</Thickness>
+    <Thickness x:Key="CompactCardPadding">14,12</Thickness>
+    <sys:Double x:Key="ButtonHeightStandard">36</sys:Double>
+    <sys:Double x:Key="ButtonHeightCompact">30</sys:Double>
+    <sys:Double x:Key="IconSizeSmall">15</sys:Double>
+    <sys:Double x:Key="IconSizeStandard">18</sys:Double>
+    <sys:Double x:Key="IconSizeNav">18</sys:Double>
+    <sys:Double x:Key="IconSizeFeature">22</sys:Double>
+    <sys:Double x:Key="IconSizeEmpty">44</sys:Double>
+
+    <!-- Default Dark Theme Semantic Palette (WCAG AA+ Verified) -->
+    <SolidColorBrush x:Key="BackgroundBrush"          Color="#0F1117"/>
+    <SolidColorBrush x:Key="SidebarBrush"             Color="#141720"/>
+    <SolidColorBrush x:Key="SurfaceBrush"             Color="#191D28"/>
+    <SolidColorBrush x:Key="Surface2Brush"            Color="#212635"/>
+    <SolidColorBrush x:Key="Surface3Brush"            Color="#2B3144"/>
+    <SolidColorBrush x:Key="BorderBrush"              Color="#2C3347"/>
+    <SolidColorBrush x:Key="BorderStrongBrush"        Color="#3E4761"/>
+
+    <SolidColorBrush x:Key="TextBrush"                Color="#F3F5F9"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush"       Color="#9BA5BC"/>
+    <SolidColorBrush x:Key="DisabledTextBrush"        Color="#5E677E"/>
+
+    <!-- Brand & Interactive Accents (Windows 11 Fluent Blue) -->
+    <SolidColorBrush x:Key="PrimaryBrush"             Color="#4CC2FF"/>
+    <SolidColorBrush x:Key="PrimaryButtonBgBrush"     Color="#0078D4"/>
+    <SolidColorBrush x:Key="PrimaryButtonHoverBrush"  Color="#1484DA"/>
+    <SolidColorBrush x:Key="PrimaryButtonPressBrush"  Color="#005EA8"/>
+    <SolidColorBrush x:Key="AccentBrush"              Color="#A78BFA"/>
+    <SolidColorBrush x:Key="AccentSoftBrush"          Color="#1C2C42"/>
+    <SolidColorBrush x:Key="FocusBrush"               Color="#60CDFF"/>
+    <SolidColorBrush x:Key="HoverBrush"               Color="#252C3D"/>
+    <SolidColorBrush x:Key="PressedBrush"             Color="#1B2130"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush"         Color="#454E68"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush"    Color="#5D6888"/>
+
+    <!-- Semantic Status & Action Tokens -->
+    <SolidColorBrush x:Key="SuccessBrush"             Color="#34D399"/>
+    <SolidColorBrush x:Key="SuccessSurfaceBrush"      Color="#132B24"/>
+    <SolidColorBrush x:Key="SuccessButtonBgBrush"     Color="#15803D"/>
+    <SolidColorBrush x:Key="SuccessButtonHoverBrush"  Color="#16A34A"/>
+    <SolidColorBrush x:Key="SuccessButtonPressBrush"  Color="#166534"/>
+
+    <SolidColorBrush x:Key="WarningBrush"             Color="#FBBF24"/>
+    <SolidColorBrush x:Key="WarningSurfaceBrush"      Color="#2D2314"/>
+
+    <SolidColorBrush x:Key="ErrorBrush"               Color="#F87171"/>
+    <SolidColorBrush x:Key="ErrorSurfaceBrush"        Color="#30181D"/>
+    <SolidColorBrush x:Key="DangerButtonBgBrush"      Color="#C5221F"/>
+    <SolidColorBrush x:Key="DangerButtonHoverBrush"   Color="#DC2626"/>
+    <SolidColorBrush x:Key="DangerButtonPressBrush"   Color="#991B1B"/>
+
+    <SolidColorBrush x:Key="CriticalBrush"            Color="#EF4444"/>
+    <SolidColorBrush x:Key="CriticalSurfaceBrush"     Color="#3D1419"/>
+
+    <SolidColorBrush x:Key="InfoBrush"                Color="#60A5FA"/>
+    <SolidColorBrush x:Key="InfoSurfaceBrush"         Color="#15253B"/>
+
+</ResourceDictionary>
